@@ -3,310 +3,424 @@
 <head>
 <meta charset="utf-8">
 <title>Sinema Foto</title>
-<meta name="claude:search" content="Fotoğraf yükleyip 4K büyütme, HDR+ ve sinematik efektler uygulanan bir fotoğraf düzenleme uygulaması. Öncesi ve sonrası kaydırıcıyla karşılaştırılır, sonuç indirilir. Photo enhancer with cinematic filters.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
-:root{color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:#0d0e11;color:#eee;font:15px system-ui,sans-serif}
-main{max-width:640px;margin:auto;padding:16px}
-h1{font-size:20px;margin:4px 0 12px}
-button{font:inherit;color:#eee;background:#1d1f25;border:1px solid #333742;border-radius:12px;padding:11px 14px;cursor:pointer}
-button[aria-pressed=true]{background:#e8b45a;color:#111;border-color:#e8b45a;font-weight:600}
-button:disabled{opacity:.4;cursor:default}
-input[type=range]{width:100%;accent-color:#e8b45a}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{--g1:#f6dca6;--g2:#c9964a;--bg:#08080a;--card:#141418;--line:#26262d;--mut:#8b8b96}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:#f2f0ec;font:14px system-ui,sans-serif}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:640px;margin:auto}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+header{display:flex;align-items:center;gap:8px;padding:10px 14px}
+.logo{flex:1;font:600 15px Georgia,serif;letter-spacing:2px;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.pill{flex:none;white-space:nowrap;border:1px solid var(--line);border-radius:30px;padding:8px 12px;font-size:13px}
+.gold{background:linear-gradient(135deg,var(--g1),var(--g2));color:#1a1206;border:0;font-weight:700}
+button:disabled{opacity:.35}
+#stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:4px 10px;touch-action:none}
+#gl{max-width:100%;max-height:100%;object-fit:contain;display:none;border-radius:10px;box-shadow:0 12px 40px #000a}
+#empty{text-align:center;padding:34px 26px;border:1px solid var(--line);border-radius:24px;background:radial-gradient(circle at 50% 0,#2a2114,#101013 70%)}
+#empty b{display:block;font:400 24px Georgia,serif;margin-bottom:8px}
+#empty p{color:var(--mut);margin:0 0 20px}
+#empty button{padding:13px 26px}
+#toast{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#000c;border:1px solid var(--line);border-radius:20px;padding:7px 14px;font-size:12px;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;pointer-events:none;opacity:0;transition:opacity .25s}
+#toast.on{opacity:1}
+#panel{background:var(--card);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:12px 0 calc(8px + env(safe-area-inset-bottom))}
+#panel.off{opacity:.35;pointer-events:none}
+.page{display:none;height:156px;flex-direction:column;justify-content:center;gap:12px}
+.page.on{display:flex}
+.strip{display:flex;gap:9px;overflow-x:auto;padding:0 14px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);border-radius:30px;padding:8px 14px;font-size:13px}
+.chip[aria-pressed=true]{border-color:var(--g2);color:var(--g1);background:#c9964a22}
+.fx{flex:none;width:68px;font-size:11px;color:var(--mut);text-align:center;white-space:nowrap}
+.fx canvas{display:block;width:68px;height:84px;border-radius:12px;border:2px solid transparent;margin-bottom:5px;background:#222}
+.fx[aria-pressed=true]{color:var(--g1)}
+.fx[aria-pressed=true] canvas{border-color:var(--g1)}
+.sl{display:flex;align-items:center;gap:12px;padding:0 18px;font-size:12px;color:var(--mut)}
+.sl span:first-child{width:84px}
+.sl output{width:30px;text-align:right;color:var(--g1)}
+input[type=range]{flex:1;min-width:0;-webkit-appearance:none;appearance:none;background:transparent;height:28px}
+input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:#34343c}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9.5px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g2));box-shadow:0 2px 8px #0008}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 14px}
+.big .chip{border-radius:14px;padding:14px 6px}
+nav{display:flex;border-top:1px solid var(--line);margin-top:10px;padding-top:4px}
+nav button{flex:1;color:var(--mut);font-size:11px;padding:7px 0}
+nav button i{display:block;font-style:normal;font-size:19px;margin-bottom:2px}
+nav button[aria-selected=true]{color:var(--g1)}
 </style>
 </head>
 <body>
-<main>
-<h1>🎬 Sinema Foto</h1>
-<style>
-#drop{display:block;border:2px dashed #444a57;border-radius:16px;padding:40px 16px;text-align:center;cursor:pointer}
-#drop.has{padding:12px}
-#stage{position:relative;margin:12px 0 4px;display:none}
-#stage canvas{display:block;max-width:100%;max-height:60vh;margin:auto;border-radius:12px}
-</style>
-<label id="drop"><input id="file" type="file" accept="image/*,.heic,.heif" hidden><span id="dropText">📷 Fotoğraf seç veya buraya sürükle</span></label>
-<p id="msg" role="status" style="color:#e8b45a;font-size:13px"></p>
-<div id="stage"><canvas id="view"></canvas></div>
-<div id="cmpBox" hidden><input id="cmp" type="range" min="0" max="100" value="50" aria-label="Öncesi sonrası karşılaştırma"><small>◀ sonrası · öncesi ▶ için kaydır</small></div>
-<style>
-.row{display:flex;gap:8px;margin-top:12px}
-.row button{flex:1;padding-left:4px;padding-right:4px}
-label{display:block;font-size:13px;margin-top:8px}
-#fx{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-h2{font-size:13px;color:#aab;margin:18px 0 0;font-weight:600}
-</style>
-<div class="row"><button id="k4" aria-pressed="false">4K HD</button><button id="hdr" aria-pressed="false">HDR+</button></div>
-<div class="row"><button id="auto" aria-pressed="false">✨ Otomatik iyileştir</button><button id="bars" aria-pressed="false">🎞 Sinema bandı</button></div>
-<h2>Kırpma</h2>
-<div class="row" id="crop"><button data-r="0" aria-pressed="true">Tam</button><button data-r="1">1:1</button><button data-r="0.8">4:5</button><button data-r="0.5625">9:16</button><button data-r="1.7778">16:9</button></div>
-<input id="pos" type="range" min="0" max="100" value="50" aria-label="Kırpma konumu">
-<h2>Premium sinematik efektler</h2>
-<div id="fx"></div>
-<h2>Efekt gücü</h2>
-<input id="amt" type="range" min="0" max="100" value="80" aria-label="Efekt gücü">
-<h2>İnce ayar</h2>
-<label>Parlaklık<input class="adj" id="br" type="range" min="-100" max="100" value="0"></label>
-<label>Kontrast<input class="adj" id="co" type="range" min="-100" max="100" value="0"></label>
-<label>Doygunluk<input class="adj" id="sa" type="range" min="-100" max="100" value="0"></label>
-<label>Sıcaklık<input class="adj" id="wa" type="range" min="-100" max="100" value="0"></label>
-<label>Keskinlik<input class="adj" id="sp" type="range" min="0" max="100" value="0"></label>
-<div class="row"><button id="reset">Sıfırla</button></div>
-<div class="row"><button id="save" disabled>⬇ İndir</button><button id="share" disabled hidden>📤 Paylaş</button></div>
+<div id="app">
+<header><div class="logo">SİNEMA FOTO</div><button class="pill" id="pick">＋ Foto</button><button class="pill" id="share" disabled hidden>Paylaş</button><button class="pill gold" id="save" disabled>Kaydet</button></header>
+<input id="file" type="file" accept="image/*,.heic,.heif" hidden>
+<main id="stage">
+<div id="empty"><b>Fotoğrafını sinemaya çevir</b><p>Güzellik · Film efektleri · 4K</p><button class="pill gold" id="pick2">Fotoğraf seç</button></div>
+<canvas id="gl"></canvas>
+<div id="toast" role="status"></div>
 </main>
+<section id="panel" class="off">
+<div class="page" id="p-beauty"><div class="strip" id="looks"></div><div id="bsl"></div></div>
+<div class="page on" id="p-fx"><div class="strip" id="fx"></div><div class="sl"><span>Efekt gücü</span><input id="amt" type="range" min="0" max="100" value="85" aria-label="Efekt gücü"><output></output></div></div>
+<div class="page" id="p-adj"><div class="strip" id="adjs"></div><div class="sl"><span id="adjName"></span><input id="adj" type="range" aria-label="Ayar"><output></output></div></div>
+<div class="page" id="p-crop"><div class="strip" id="crop"></div><div class="sl"><span>Konum</span><input id="pos" type="range" min="0" max="100" value="50" aria-label="Kırpma konumu"><output></output></div></div>
+<div class="page" id="p-pro"><div class="big"><button class="chip" data-t="k4">4K HD</button><button class="chip" data-t="hdr">HDR+</button><button class="chip" data-t="auto">✨ Otomatik iyileştir</button><button class="chip" data-t="bars">🎞 Sinema bandı</button></div></div>
+<nav id="nav"></nav>
+</section>
+</div>
 <script>
 const $=i=>document.getElementById(i);
-const FX={
- none:{n:'Orijinal'},
- teal:{n:'Teal & Orange',c:1.12,s:1.08,sh:[-18,6,22],hi:[24,6,-18],v:.35},
- gold:{n:'Altın Saat',c:1.05,s:1.12,sh:[10,0,-10],hi:[28,12,-20],v:.25},
- noir:{n:'Film Noir',c:1.35,s:0,sh:[0,0,0],hi:[0,0,0],v:.55,g:14},
- vint:{n:'Vintage',c:.9,s:.75,sh:[18,8,-4],hi:[10,6,-14],v:.3,g:12,f:14},
- night:{n:'Mavi Gece',c:1.15,s:.85,sh:[-16,-4,28],hi:[-8,4,14],v:.45},
- matte:{n:'Mat Film',c:.92,s:.9,sh:[0,6,8],hi:[8,2,-6],v:.15,g:8,f:26},
- film:{n:'Film 35mm',c:1.08,s:1.05,sh:[-4,4,6],hi:[18,8,-10],v:.2,g:9,f:8},
- port:{n:'Portre',c:.97,s:1.02,sh:[10,4,2],hi:[10,3,0],v:.2,f:6},
- leak:{n:'Işık Sızıntısı',c:1.02,s:1.08,sh:[6,0,0],hi:[8,4,-4],v:.15,leak:1},
- vhs:{n:'VHS',c:.95,s:1.2,sh:[10,-4,16],hi:[0,6,8],v:.3,g:16,f:12,vhs:1},
- cyber:{n:'Neon',c:1.18,s:1.25,sh:[10,-14,34],hi:[20,-6,22],v:.35}
-};
-let auto=false,bars=false,ratio=0,img=null,fx='none',k4=false,hdr=false,before,after,timer,name='foto';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const press=(e,on)=>e.setAttribute('aria-pressed',on);
 
-for(const [k,f] of Object.entries(FX)){
-  const b=document.createElement('button');b.textContent=f.n;b.dataset.k=k;
-  b.setAttribute('aria-pressed',k===fx);
-  b.onclick=()=>{fx=k;for(const x of $('fx').children)x.setAttribute('aria-pressed',x.dataset.k===k);queue()};
-  $('fx').append(b);
+/* Efektler: m/r/g/b = ton eğrisi (0,64,128,192,255 noktaları), s doygunluk, mono, sh/hi gölge-ışık rengi,
+   to teal-orange ayrımı, bl parlama, hal film halesi, gr gren, v vinyet, lk ışık sızıntısı, vhs */
+const I=[0,64,128,192,255],S=[0,50,128,208,255],SS=[0,40,128,218,255],F=[26,70,128,190,240],L=[0,78,150,208,255];
+const FX=[
+ ['Orijinal',{}],
+ ['Hollywood',{m:S,to:.75,s:1.08,v:.3,gr:.025,hal:.15}],
+ ['Teal Orange',{m:SS,to:1,s:1.12,v:.35}],
+ ['Kodak Gold',{m:[12,66,134,200,250],r:[0,70,140,205,255],b:[0,56,112,172,235],s:1.12,hal:.25,gr:.045,v:.18}],
+ ['Portra 400',{m:[18,72,134,196,248],r:[0,68,133,196,255],b:[6,66,126,186,248],s:.92,hi:[.035,.015,-.02],gr:.03,hal:.12}],
+ ['Fuji Yeşil',{m:S,r:[0,60,122,188,252],g:[0,66,132,196,255],sh:[-.03,.025,.01],s:.95,gr:.035,v:.15}],
+ ['CineStill',{m:S,r:[0,58,122,192,255],b:[14,76,142,202,255],hal:.8,bl:.2,s:1.05,gr:.05,v:.3}],
+ ['Altın Saat',{m:L,r:[0,72,142,208,255],b:[0,54,110,172,232],hi:[.07,.035,-.05],bl:.35,s:1.1,v:.2}],
+ ['Gün Batımı',{m:S,sh:[.05,-.03,.06],hi:[.14,.03,-.08],s:1.15,bl:.25,v:.25}],
+ ['Rüya',{m:[20,86,150,208,250],bl:.75,s:.95,hi:[.03,0,.02],v:.05}],
+ ['Pastel',{m:[34,92,152,206,246],s:.82,sh:[0,.015,.035],hi:[.035,.005,.01],bl:.2}],
+ ['Parlak Stüdyo',{m:L,s:1.04,bl:.18}],
+ ['Canlı',{m:SS,s:1.35,v:.12}],
+ ['Moody',{m:[0,40,104,180,244],s:.72,sh:[-.02,.015,.02],hi:[.03,.01,-.02],v:.5,gr:.03}],
+ ['Gerilim',{m:[0,42,112,194,250],s:.55,sh:[-.04,.035,.01],hi:[0,.02,-.03],v:.55,gr:.04}],
+ ['Mavi Gece',{m:[0,48,108,178,240],sh:[-.07,-.01,.11],hi:[-.03,.02,.06],s:.85,bl:.2,v:.45}],
+ ['Neon',{m:SS,sh:[.05,-.07,.15],hi:[.09,-.03,.11],s:1.25,bl:.5,v:.35}],
+ ['Vintage',{m:F,s:.72,sh:[.06,.025,-.015],hi:[.04,.02,-.06],gr:.06,v:.35,lk:.25}],
+ ['Mat Film',{m:F,s:.9,sh:[0,.02,.035],gr:.03,v:.15}],
+ ['Işık Sızıntısı',{m:S,lk:1,bl:.3,s:1.08,gr:.035}],
+ ['VHS',{m:F,s:1.2,sh:[.04,-.02,.07],gr:.11,vhs:1,v:.3}],
+ ['Siyah Beyaz',{m:S,mono:1,gr:.02}],
+ ['Film Noir',{m:[0,32,116,214,255],mono:1,v:.6,gr:.06,hal:0}],
+ ['Gümüş',{m:[14,74,142,206,252],mono:1,bl:.3,sh:[-.01,0,.02],v:.2}],
+ ['Sepya',{m:F,mono:1,sh:[.08,.035,-.02],hi:[.06,.03,-.04],gr:.05,v:.35}]
+];
+const LOOKS=[['Kapalı',0,0,0,0],['Doğal',40,15,15,10],['Yumuşak',65,25,25,15],['Stüdyo',75,45,20,25],['Porselen',90,60,10,20],['Bronz',55,0,30,70]];
+const BEAUTY=[['smooth','Pürüzsüz cilt',0],['glow','Aydınlık',0],['rose','Pembelik',0],['tan','Bronz ten',0]];
+const ADJ=[['br','Parlaklık',-100],['co','Kontrast',-100],['hl','Işıklar',-100],['sd','Gölgeler',-100],['sa','Doygunluk',-100],['wa','Sıcaklık',-100],['cl','Netlik',-100],['sp','Keskinlik',0],['vg','Vinyet',0],['gn','Gren',0]];
+
+const st={};let img=null,name='foto',busy=false;
+function defaults(){Object.assign(st,{fx:0,amt:85,ratio:0,k4:false,hdr:false,auto:false,bars:false,orig:false});for(const a of [...BEAUTY,...ADJ])st[a[0]]=0}
+defaults();
+
+/* ---------- WebGL ---------- */
+const cv=$('gl'),gl=cv.getContext('webgl',{preserveDrawingBuffer:true,antialias:false});
+const VS='attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+const FS=`
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v;
+uniform sampler2D src,big,mid,skin,lut;
+uniform vec2 px,res;
+uniform float orig,amt,smoothK,glow,rose,tan_,autoOn,lo,gain,hdr,br,co,hl,sd,sa,wa,cl,sp,vg,gn,bars;
+uniform float fs,mono,to,bl,hal,gr,fv,lk,vhs,row;
+uniform vec3 wb,sh,hi;
+float Y(vec3 c){return dot(c,vec3(.299,.587,.114));}
+float rnd(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+void main(){
+ vec3 c=texture2D(src,v).rgb;
+ if(orig>.5){gl_FragColor=vec4(c,1.);return;}
+ if(sp>0.){
+  vec3 n=texture2D(src,v+vec2(px.x,0.)).rgb+texture2D(src,v-vec2(px.x,0.)).rgb+texture2D(src,v+vec2(0.,px.y)).rgb+texture2D(src,v-vec2(0.,px.y)).rgb;
+  c+=(c*4.-n)*sp;
+ }
+ /* cilt maskesi (renge gore) */
+ vec3 o=clamp(c,0.,1.);
+ float y=Y(o),cb=(o.b-y)*.564+.5,cr=(o.r-y)*.713+.5;
+ float m=smoothstep(.27,.31,cb)*(1.-smoothstep(.49,.53,cb))*smoothstep(.51,.545,cr)*(1.-smoothstep(.67,.72,cr))*smoothstep(.12,.28,y);
+ if(smoothK>0.){
+  vec4 g=texture2D(skin,v);
+  vec3 soft=mix(g.rgb,c,g.a)+(c-g.rgb)*.08;
+  c=mix(c,soft,m*smoothK);
+ }
+ c+=m*glow*.22*c*(1.-c)+m*glow*.025;
+ c+=m*rose*vec3(.05,-.012,.012);
+ c*=1.-m*tan_*vec3(.04,.13,.22);
+ if(autoOn>.5)c=(c*wb-lo)*gain;
+ vec3 mb=texture2D(mid,v).rgb;
+ if(hdr>.5){
+  float b=Y(texture2D(big,v).rgb),l=Y(clamp(c,0.,1.));
+  float nl=l+.5*(1.-b)*(1.-b)*l*(1.-l)*2.2-.16*b*b*l+(l-b)*.15;
+  c*=clamp(nl/(l+.001),0.,2.2);
+  c=mix(vec3(Y(c)),c,1.12);
+ }
+ c+=(c-mb)*cl*.6*(1.-m*smoothK);
+ c+=br*.25;
+ float l=Y(clamp(c,0.,1.));
+ c+=hl*.3*smoothstep(.4,1.,l)+sd*.3*(1.-smoothstep(0.,.6,l));
+ c=(c-.5)*(1.+co*.5)+.5;
+ c=mix(vec3(Y(c)),c,1.+sa);
+ c+=wa*vec3(.09,.01,-.09);
+ /* sinematik efekt */
+ vec3 e=c;
+ if(vhs>.5){float d=res.x/220.*px.x;e.r=mix(e.r,texture2D(src,v+vec2(d,0.)).r,.6);e.b=mix(e.b,texture2D(src,v-vec2(d,0.)).b,.6);}
+ e=clamp(e,0.,1.);
+ e=vec3(texture2D(lut,vec2(e.r*(255./256.)+.5/256.,row)).r,texture2D(lut,vec2(e.g*(255./256.)+.5/256.,row)).g,texture2D(lut,vec2(e.b*(255./256.)+.5/256.,row)).b);
+ float ey=Y(e);
+ e=mix(e,vec3(ey),mono);
+ e=mix(vec3(Y(e)),e,fs);
+ if(to>0.){
+  float warm=m*.8+smoothstep(.0,.25,e.r-e.b)*.5;
+  vec3 teal=vec3(-.09,.025,.085)*(1.-ey),org=vec3(.085,.015,-.075)*ey;
+  e+=to*((teal*(1.-clamp(warm,0.,1.)))*1.3+org+vec3(.06,.01,-.05)*warm*ey);
+ }
+ float w=smoothstep(0.,1.,Y(e));
+ e+=sh*(1.-w)*(1.-w)+hi*w*w;
+ vec3 glowc=max(mb-.55,0.)*2.2;
+ e=1.-(1.-e)*(1.-clamp(mb*bl*.35+glowc*bl*.6,0.,1.));
+ e=1.-(1.-e)*(1.-clamp(vec3(1.,.28,.08)*Y(glowc)*hal,0.,1.));
+ if(lk>0.){
+  float a=max(0.,1.-length((v-vec2(1.02,.05))*vec2(res.x/res.y,1.))*1.35),b=max(0.,1.-length(v-vec2(-.1,.75))*1.8);
+  e=1.-(1.-e)*(1.-lk*(a*vec3(1.,.45,.1)+b*vec3(.8,.12,.3)*.7));
+ }
+ vec2 q=v-.5;float r2=dot(q,q)*2.4;
+ e*=1.-fv*max(0.,r2-.2);
+ vec2 cell=floor(v*res/max(1.,max(res.x,res.y)/1100.));
+ e+=(rnd(cell)-.5)*gr*1.6*(1.-.5*Y(e));
+ if(vhs>.5)e*=1.-.1*step(.5,fract(v.y*180.));
+ c=mix(c,e,amt);
+ c*=1.-vg*max(0.,r2-.15);
+ c+=(rnd(cell+7.)-.5)*gn*.25;
+ if(bars>0.&&(v.y<bars||v.y>1.-bars))c=vec3(0.);
+ gl_FragColor=vec4(clamp(c,0.,1.),1.);
+}`;
+function shader(t,s){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(h));return h}
+const U={},TX={};
+function initGL(){
+  const p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,VS));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);gl.useProgram(p);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const u=gl.getActiveUniform(p,i);U[u.name]=gl.getUniformLocation(p,u.name)}
+  ['src','big','mid','skin','lut'].forEach((k,i)=>{
+    TX[k]={t:gl.createTexture(),i};gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,TX[k].t);
+    for(const a of ['MIN','MAG'])gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_'+a+'_FILTER'],gl.LINEAR);
+    for(const a of ['S','T'])gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_WRAP_'+a],gl.CLAMP_TO_EDGE);
+    gl.uniform1i(U[k],i);
+  });
+  // ton eğrileri
+  const d=new Uint8Array(256*FX.length*4);
+  const curve=(p,x)=>{const xs=[0,64,128,192,255];let i=0;while(i<3&&x>xs[i+1])i++;
+    const t=(x-xs[i])/(xs[i+1]-xs[i]),a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],e=p[Math.min(4,i+2)];
+    return Math.max(0,Math.min(255,.5*(2*b+(c-a)*t+(2*a-5*b+4*c-e)*t*t+(3*b-a-3*c+e)*t*t*t)))};
+  FX.forEach(([,f],row)=>{for(let x=0;x<256;x++){const o=(row*256+x)*4,m=curve(f.m||I,x);
+    ['r','g','b'].forEach((k,j)=>d[o+j]=curve(f[k]||I,m));d[o+3]=255}});
+  upload('lut',d,256,FX.length);
 }
-for(const id of ['k4','hdr'])$(id).onclick=e=>{
-  const on=e.currentTarget.getAttribute('aria-pressed')!=='true';
-  e.currentTarget.setAttribute('aria-pressed',on);
-  if(id==='k4')k4=on;else hdr=on;queue();
-};
-$('amt').oninput=$('pos').oninput=()=>queue();
-for(const e of document.querySelectorAll('.adj'))e.oninput=()=>queue();
-const press=(b,on)=>b.setAttribute('aria-pressed',on);
-$('auto').onclick=()=>{auto=!auto;press($('auto'),auto);queue()};
-$('bars').onclick=()=>{bars=!bars;press($('bars'),bars);queue()};
-for(const b of $('crop').children){press(b,b.dataset.r==='0');b.onclick=()=>{ratio=+b.dataset.r;for(const x of $('crop').children)press(x,x===b);queue()}}
-$('reset').onclick=()=>{
-  for(const e of document.querySelectorAll('.adj'))e.value=0;
-  auto=bars=k4=hdr=false;ratio=0;fx='none';$('amt').value=80;$('pos').value=50;
-  for(const id of ['auto','bars','k4','hdr'])press($(id),false);
-  for(const x of $('crop').children)press(x,x.dataset.r==='0');
-  for(const x of $('fx').children)press(x,x.dataset.k==='none');
-  queue();
-};
-$('cmp').oninput=()=>draw();
+function upload(k,data,w,h){
+  gl.activeTexture(gl.TEXTURE0+TX[k].i);gl.bindTexture(gl.TEXTURE_2D,TX[k].t);
+  if(w)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,data);
+  else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,data);
+}
 
-function say(t){$('msg').textContent=t}
-const decode=blob=>new Promise((ok,no)=>{
-  const rd=new FileReader();
-  rd.onerror=no;
-  rd.onload=()=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=rd.result};
-  rd.readAsDataURL(blob);
-});
-// HEIC/HEIF dönüştürücü yalnızca gerektiğinde yüklenir
-const heicLib=()=>window.heic2any?Promise.resolve():new Promise((ok,no)=>{
-  const s=document.createElement('script');
-  s.src='https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
-  s.onload=ok;s.onerror=()=>{s.remove();no(new Error('dönüştürücü yüklenemedi'))};
-  document.head.append(s);
-});
-async function load(file){
-  if(!file)return;
-  say('Fotoğraf okunuyor…');
-  let im,why='';
-  try{im=await decode(file)}
-  catch(e){
-    try{
-      say('Fotoğraf dönüştürülüyor, biraz sürebilir…');
-      await heicLib();
-      const out=await heic2any({blob:file,toType:'image/jpeg',quality:.95});
-      im=await decode([].concat(out)[0]);
-    }catch(e2){why=String(e2&&e2.message||'')}
+/* ---------- hazırlık (küçük kopyalar üzerinde) ---------- */
+function canvasOf(long,crop){
+  let sw=img.width,sh=img.height,sx=0,sy=0;
+  if(crop&&st.ratio){
+    const p=$('pos').value/100;
+    if(sw/sh>st.ratio){const n=sh*st.ratio;sx=(sw-n)*p;sw=n}else{const n=sw/st.ratio;sy=(sh-n)*p;sh=n}
   }
-  if(!im){say(`Açılamadı. Dosya: ${file.name} · tür: ${file.type||'bilinmiyor'} · ${(file.size/1048576).toFixed(1)} MB ${why}`);return}
+  const r=long/Math.max(sw,sh),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(sw*r));c.height=Math.max(1,Math.round(sh*r));
+  const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';
+  x.drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);return c;
+}
+function pixels(src,long){
+  const r=Math.min(1,long/Math.max(src.width,src.height)),w=Math.max(2,Math.round(src.width*r)),h=Math.max(2,Math.round(src.height*r));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
+  x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);return{d:x.getImageData(0,0,w,h).data,w,h};
+}
+function box(a,w,h,r){
+  const t=new Float32Array(a.length),o=new Float32Array(a.length);
+  const pass=(s,d,n,m,step,line)=>{for(let j=0;j<m;j++){const b=j*line;let sum=0;
+    for(let i=-r;i<=r;i++)sum+=s[b+Math.min(n-1,Math.max(0,i))*step];
+    for(let i=0;i<n;i++){d[b+i*step]=sum/(2*r+1);sum+=s[b+Math.min(n-1,i+r+1)*step]-s[b+Math.max(0,i-r)*step]}}};
+  pass(a,t,w,h,1,w);pass(t,o,h,w,w,1);return o;
+}
+function blurTex(key,src,long,r){
+  const p=pixels(src,long),n=p.w*p.h,out=new Uint8Array(n*4).fill(255);
+  for(let k=0;k<3;k++){let a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=p.d[i*4+k];
+    a=box(box(a,p.w,p.h,r),p.w,p.h,r);for(let i=0;i<n;i++)out[i*4+k]=a[i]+.5}
+  upload(key,out,p.w,p.h);
+}
+function skinTex(src){ // kenarları koruyan yumuşatma (guided filter)
+  const p=pixels(src,640),n=p.w*p.h,r=Math.max(2,Math.round(Math.max(p.w,p.h)/100));
+  const y=new Float32Array(n),yy=new Float32Array(n);
+  for(let i=0;i<n;i++){y[i]=.299*p.d[i*4]+.587*p.d[i*4+1]+.114*p.d[i*4+2];yy[i]=y[i]*y[i]}
+  const my=box(y,p.w,p.h,r),myy=box(yy,p.w,p.h,r),a=new Float32Array(n),out=new Uint8Array(n*4);
+  for(let i=0;i<n;i++){const v=Math.max(0,myy[i]-my[i]*my[i]);a[i]=v/(v+700)}
+  const ma=box(a,p.w,p.h,r);
+  for(let k=0;k<3;k++){const c=new Float32Array(n);for(let i=0;i<n;i++)c[i]=p.d[i*4+k];
+    const m=box(c,p.w,p.h,r);for(let i=0;i<n;i++)out[i*4+k]=m[i]+.5}
+  for(let i=0;i<n;i++)out[i*4+3]=ma[i]*255;
+  upload('skin',out,p.w,p.h);
+}
+let auto={lo:0,gain:1,wb:[1,1,1]};
+function analyze(src){
+  const p=pixels(src,200),h=new Uint32Array(256),s=[0,0,0],n=p.w*p.h;
+  for(let i=0;i<n*4;i+=4){h[(.299*p.d[i]+.587*p.d[i+1]+.114*p.d[i+2])|0]++;for(let k=0;k<3;k++)s[k]+=p.d[i+k]}
+  const at=q=>{let t=0;for(let v=0;v<256;v++){t+=h[v];if(t>=n*q)return v}return 255};
+  const lo=Math.min(at(.005),60),hi=Math.max(at(.995),190),avg=(s[0]+s[1]+s[2])/3;
+  auto={lo:lo/255,gain:255/(hi-lo),wb:s.map(v=>1+(Math.min(1.15,Math.max(.87,avg/(v||1)))-1)*.5)};
+}
+let cur=null;
+function setSource(c){
+  cur=c;cv.width=c.width;cv.height=c.height;gl.viewport(0,0,c.width,c.height);
+  upload('src',c);
+}
+function prepare(){
+  const c=canvasOf(Math.min(1400,Math.max(img.width,img.height)),true);
+  setSource(c);analyze(c);blurTex('big',c,96,4);blurTex('mid',c,420,5);skinTex(c);
+}
+function uniforms(s,fxi){
+  const f=FX[fxi][1],w=cv.width,h=cv.height,u1=(k,v)=>gl.uniform1f(U[k],v);
+  gl.uniform2f(U.px,1/w,1/h);gl.uniform2f(U.res,w,h);
+  u1('orig',s.orig?1:0);u1('amt',fxi?s.amt/100:0);
+  u1('smoothK',s.smooth/100);u1('glow',s.glow/100);u1('rose',s.rose/100);u1('tan_',s.tan/100);
+  u1('autoOn',s.auto?1:0);u1('lo',auto.lo);u1('gain',auto.gain);gl.uniform3fv(U.wb,auto.wb);
+  u1('hdr',s.hdr?1:0);
+  for(const k of ['br','co','hl','sd','sa','wa','cl','vg','gn'])u1(k,s[k]/100);
+  u1('sp',s.sp/100*.6+(s.k4?.28:0));
+  u1('bars',s.bars?Math.max(.08,Math.min(.14,(1-w/h/2.39)/2)):0);
+  u1('fs',f.s??1);u1('mono',f.mono||0);u1('to',f.to||0);u1('bl',f.bl||0);u1('hal',f.hal||0);u1('gr',f.gr||0);u1('fv',f.v||0);u1('lk',f.lk||0);u1('vhs',f.vhs||0);
+  gl.uniform3fv(U.sh,f.sh||[0,0,0]);gl.uniform3fv(U.hi,f.hi||[0,0,0]);
+  u1('row',(fxi+.5)/FX.length);
+}
+function paint(s=st,fxi=st.fx){uniforms(s,fxi);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+let raf=0;
+function draw(){if(!img||busy||raf)return;raf=requestAnimationFrame(()=>{raf=0;paint()})}
+function thumbs(){
+  if(!img||busy)return;
+  [...$('fx').children].forEach((b,i)=>{
+    paint({...st,orig:false,bars:false,amt:100},i);
+    const t=b.firstChild,x=t.getContext('2d'),r=Math.max(t.width/cv.width,t.height/cv.height);
+    x.drawImage(cv,(t.width-cv.width*r)/2,(t.height-cv.height*r)/2,cv.width*r,cv.height*r);
+  });
+  paint();
+}
+let tt;const thumbsSoon=()=>{clearTimeout(tt);tt=setTimeout(thumbs,250)};
+function refresh(){if(!img)return;try{prepare();paint();thumbsSoon()}catch(e){say('İşlenemedi: '+e.message)}}
+
+/* ---------- arayüz ---------- */
+let st_;function say(t,stay){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(st_);if(!stay)st_=setTimeout(()=>e.classList.remove('on'),2600)}
+const sliders={};
+function bindOut(i){const o=i.parentNode.querySelector('output');o.textContent=i.value}
+
+[['beauty','✨','Güzellik'],['fx','🎬','Efektler'],['adj','🎚','Ayar'],['crop','⛶','Kırp'],['pro','💎','Pro']].forEach(([k,ic,t])=>{
+  const b=el('button');b.append(el('i','',ic),t);b.setAttribute('aria-selected',k==='fx');
+  b.onclick=()=>{for(const p of document.querySelectorAll('.page'))p.classList.toggle('on',p.id==='p-'+k);for(const x of $('nav').children)x.setAttribute('aria-selected',x===b)};
+  $('nav').append(b);
+});
+FX.forEach(([n],i)=>{
+  const b=el('button','fx'),c=el('canvas');c.width=136;c.height=168;b.append(c,n);press(b,i===0);
+  b.onclick=()=>{st.fx=i;for(const x of $('fx').children)press(x,x===b);draw()};$('fx').append(b);
+});
+// güzellik: hazır görünümler + tek kaydırıcı
+let bsel='smooth';
+const bwrap=$('bsl');bwrap.innerHTML='<div class="strip" id="bk" style="margin-bottom:6px"></div><div class="sl"><span id="bName"></span><input id="bv" type="range" min="0" max="100" aria-label="Güzellik ayarı"><output></output></div>';
+function showB(){$('bName').textContent=BEAUTY.find(a=>a[0]===bsel)[1];$('bv').value=st[bsel];bindOut($('bv'));for(const x of $('bk').children)press(x,x.dataset.k===bsel)}
+for(const [k,n] of BEAUTY){const b=el('button','chip',n);b.dataset.k=k;b.onclick=()=>{bsel=k;showB()};$('bk').append(b)}
+for(const [n,...v] of LOOKS){const b=el('button','chip gl',n);press(b,n==='Kapalı');
+  b.onclick=()=>{BEAUTY.forEach((a,i)=>st[a[0]]=v[i]);for(const x of $('looks').children)press(x,x===b);showB();draw();thumbsSoon()};$('looks').append(b)}
+$('bv').oninput=e=>{st[bsel]=+e.target.value;bindOut(e.target);for(const x of $('looks').children)press(x,false);draw()};
+$('bv').onchange=thumbsSoon;
+let asel='br';
+function showA(){const a=ADJ.find(a=>a[0]===asel),i=$('adj');$('adjName').textContent=a[1];i.min=a[2];i.max=100;i.value=st[asel];bindOut(i);for(const x of $('adjs').children)press(x,x.dataset.k===asel)}
+for(const [k,n] of ADJ){const b=el('button','chip',n);b.dataset.k=k;b.onclick=()=>{asel=k;showA()};$('adjs').append(b)}
+{const r=el('button','chip','↺ Tümünü sıfırla');r.onclick=()=>{defaults();syncUI();refresh()};$('adjs').append(r);r.dataset.k='reset'}
+$('adj').oninput=e=>{st[asel]=+e.target.value;bindOut(e.target);draw()};
+$('adj').onchange=thumbsSoon;
+for(const [n,r] of [['Tam',0],['1:1',1],['4:5',.8],['9:16',.5625],['3:4',.75],['16:9',16/9],['2.39:1',2.39]]){
+  const b=el('button','chip',n);press(b,!r);b.dataset.r=r;b.onclick=()=>{st.ratio=r;for(const x of $('crop').children)press(x,x===b);refresh()};$('crop').append(b)}
+$('pos').oninput=e=>{bindOut(e.target);if(st.ratio&&img){setSource(canvasOf(Math.max(cur.width,cur.height),true));draw()}};
+$('pos').onchange=()=>st.ratio&&refresh();
+$('amt').oninput=e=>{st.amt=+e.target.value;bindOut(e.target);draw()};
+for(const b of document.querySelectorAll('[data-t]')){press(b,false);b.onclick=()=>{const k=b.dataset.t;st[k]=!st[k];press(b,st[k]);draw();thumbsSoon();if(k==='k4'&&st.k4)say('4K, kaydederken uygulanır')}}
+function syncUI(){
+  $('amt').value=st.amt;bindOut($('amt'));$('pos').value=50;bindOut($('pos'));showA();showB();
+  for(const b of document.querySelectorAll('[data-t]'))press(b,st[b.dataset.t]);
+  [...$('fx').children].forEach((b,i)=>press(b,i===st.fx));
+  [...$('looks').children].forEach((b,i)=>press(b,i===0));
+  [...$('crop').children].forEach(b=>press(b,+b.dataset.r===st.ratio));
+}
+syncUI();
+
+// basılı tut: orijinal
+const hold=on=>{if(!img||busy||st.orig===on)return;st.orig=on;draw();if(on)say('Orijinal',true);else $('toast').classList.remove('on')};
+cv.addEventListener('pointerdown',()=>hold(true));
+for(const e of ['pointerup','pointercancel','pointerleave'])addEventListener(e,()=>hold(false));
+addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ---------- dosya açma ---------- */
+const decode=blob=>new Promise((ok,no)=>{
+  const u=URL.createObjectURL(blob),im=new Image();
+  im.onload=()=>{URL.revokeObjectURL(u);ok(im)};
+  im.onerror=()=>{URL.revokeObjectURL(u);const rd=new FileReader();rd.onerror=no;rd.onload=()=>{const i2=new Image();i2.onload=()=>ok(i2);i2.onerror=no;i2.src=rd.result};rd.readAsDataURL(blob)};
+  im.src=u;
+});
+const heicLib=()=>window.heic2any?Promise.resolve():new Promise((ok,no)=>{
+  const s=el('script');s.src='https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+  s.onload=ok;s.onerror=()=>{s.remove();no(new Error('dönüştürücü için internet gerekli'))};document.head.append(s)});
+async function load(file){
+  if(!file||busy)return;
+  say('Fotoğraf açılıyor…',true);
+  let im,why='';
+  try{im=await decode(file)}catch(e){
+    try{await heicLib();im=await decode([].concat(await heic2any({blob:file,toType:'image/jpeg',quality:.95}))[0])}
+    catch(e2){why=String(e2&&e2.message||'')}
+  }
+  if(!im){say(`Açılamadı: ${file.name} ${file.type} ${why}`);return}
   try{
-    // Çok büyük fotoğraflar telefon belleğini doldurmasın
     img=im;img=canvasOf(Math.min(3840,Math.max(im.width,im.height)),false);
     name=file.name.replace(/\.\w+$/,'')||'foto';
-    $('drop').classList.add('has');$('dropText').textContent='🔁 Başka fotoğraf seç';
-    $('stage').style.display='block';$('cmpBox').hidden=false;$('save').disabled=$('share').disabled=false;
-    say('İşleniyor…');queue();
+    $('empty').style.display='none';cv.style.display='block';$('panel').classList.remove('off');
+    $('save').disabled=$('share').disabled=false;
+    refresh();say('Orijinali görmek için fotoğrafa basılı tut');
   }catch(e){say('Hata: '+e.message)}
 }
+$('pick').onclick=$('pick2').onclick=()=>$('file').click();
 $('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
-addEventListener('dragover',e=>e.preventDefault());
-addEventListener('drop',e=>{e.preventDefault();load(e.dataTransfer.files[0])});
 
-function canvasOf(long,crop=true){
-  let sw=img.width,sh=img.height,sx=0,sy=0;
-  if(crop&&ratio){
-    const p=$('pos').value/100;
-    if(sw/sh>ratio){const n=sh*ratio;sx=(sw-n)*p;sw=n}else{const n=sw/ratio;sy=(sh-n)*p;sh=n}
-  }
-  const r=long/Math.max(sw,sh);
-  const c=document.createElement('canvas');
-  c.width=Math.max(1,Math.round(sw*r));c.height=Math.max(1,Math.round(sh*r));
-  const x=c.getContext('2d',{willReadFrequently:true});
-  x.imageSmoothingQuality='high';x.drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);
-  return c;
-}
-// Otomatik iyileştirme: siyah/beyaz noktası ve hafif beyaz dengesi
-function autoFix(d){
-  const hist=new Uint32Array(256),sum=[0,0,0];let n=0;
-  for(let i=0;i<d.length;i+=16){
-    hist[(.299*d[i]+.587*d[i+1]+.114*d[i+2])|0]++;
-    sum[0]+=d[i];sum[1]+=d[i+1];sum[2]+=d[i+2];n++;
-  }
-  const at=q=>{let t=0;for(let v=0;v<256;v++){t+=hist[v];if(t>=n*q)return v}return 255};
-  const lo=Math.min(at(.005),60),hi=Math.max(at(.995),190),k=255/(hi-lo);
-  const avg=(sum[0]+sum[1]+sum[2])/3;
-  const g=sum.map(v=>1+(Math.min(1.15,Math.max(.87,avg/(v||1)))-1)*.5);
-  for(let i=0;i<d.length;i+=4)for(let c=0;c<3;c++)d[i+c]=(d[i+c]*g[c]-lo)*k;
-}
-// Küçük, bulanık parlaklık haritası (HDR+ için yerel ton eşleme)
-function lumaMap(src){
-  const r=96/Math.max(src.width,src.height);
-  const w=Math.max(2,Math.round(src.width*r)),h=Math.max(2,Math.round(src.height*r));
-  const c=document.createElement('canvas');c.width=w;c.height=h;
-  const x=c.getContext('2d');x.drawImage(src,0,0,w,h);
-  const d=x.getImageData(0,0,w,h).data;
-  let m=new Float32Array(w*h);
-  for(let i=0;i<m.length;i++)m[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
-  for(let p=0;p<2;p++){
-    const o=new Float32Array(w*h);
-    for(let y=0;y<h;y++)for(let X=0;X<w;X++){
-      let s=0,n=0;
-      for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
-        const a=X+i,b=y+j;if(a>=0&&b>=0&&a<w&&b<h){s+=m[b*w+a];n++}}
-      o[y*w+X]=s/n;
+/* ---------- kaydet / paylaş ---------- */
+const APP=window.Android;$('share').hidden=!APP;
+async function exportImage(share){
+  if(busy)return;busy=true;$('save').disabled=$('share').disabled=true;
+  say(share?'Paylaşım hazırlanıyor…':'Kaydediliyor…',true);
+  await new Promise(r=>setTimeout(r,40));
+  let msg;
+  try{
+    const max=Math.min(3840,gl.getParameter(gl.MAX_TEXTURE_SIZE));
+    const native=Math.max(img.width,img.height);
+    setSource(canvasOf(st.k4?max:Math.min(max,native),true));
+    st.orig=false;paint();
+    const w=cv.width,h=cv.height;
+    const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.93));
+    if(!blob)throw new Error('boş çıktı');
+    const file=name+'-sinema-'+Date.now()%1000000+'.jpg';
+    if(APP){
+      const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(blob)});
+      if(!APP[share?'share':'save'](url.slice(url.indexOf(',')+1),file))throw new Error('yazılamadı');
+      msg=share?'Paylaşım açıldı':`Galeriye kaydedildi · ${w}×${h}`;
+    }else{
+      const a=el('a');a.href=URL.createObjectURL(blob);a.download=file;a.click();msg=`Çıktı: ${w}×${h}`;
     }
-    m=o;
-  }
-  return{m,w,h};
-}
-
-function sharpen(d,w,h,k){
-  let prev=d.slice(0,w*4),cur=d.slice(0,w*4);
-  for(let y=1;y<h-1;y++){
-    prev=cur;cur=d.slice(y*w*4,(y+1)*w*4);
-    for(let x=1;x<w-1;x++){
-      const i=(y*w+x)*4,l=x*4;
-      for(let c=0;c<3;c++)
-        d[i+c]=cur[l+c]+k*(4*cur[l+c]-cur[l-4+c]-cur[l+4+c]-prev[l+c]-d[i+w*4+c]);
-    }
-  }
-}
-
-function render(c){
-  const x=c.getContext('2d'),w=c.width,h=c.height;
-  const id=x.getImageData(0,0,w,h),d=id.data;
-  if(auto)autoFix(d);
-  const sk=(k4?.35:0)+$('sp').value/160;if(sk)sharpen(d,w,h,sk);
-  const br=$('br').value*.8,co=1+$('co').value/200,sa=1+$('sa').value/100,wa=$('wa').value*.3;
-  const tune=br||co!==1||sa!==1||wa;
-  const map=hdr?lumaMap(c):null,f=FX[fx],a=$('amt').value/100;
-  let seed=7;
-  for(let y=0;y<h;y++){
-    const dy=y/h-.5;
-    for(let X=0;X<w;X++){
-      const i=(y*w+X)*4;
-      let r=d[i],g=d[i+1],b=d[i+2];
-      if(map){
-        const mx=X/(w-1||1)*(map.w-1),my=y/(h-1||1)*(map.h-1);
-        const x0=mx|0,y0=my|0,x1=Math.min(x0+1,map.w-1),y1=Math.min(y0+1,map.h-1),tx=mx-x0,ty=my-y0;
-        const m=map.m,W=map.w;
-        const base=(m[y0*W+x0]*(1-tx)+m[y0*W+x1]*tx)*(1-ty)+(m[y1*W+x0]*(1-tx)+m[y1*W+x1]*tx)*ty;
-        const L=.299*r+.587*g+.114*b,n=base/255;
-        let nl=L+55*(1-n)*(1-n)*(1-L/255)*(L/255)*2.5-40*n*n*(L/255)+(L-base)*.3;
-        const gain=Math.max(0,nl)/(L+.001),q=Math.min(gain,2.2);
-        r*=q;g*=q;b*=q;
-        const l2=.299*r+.587*g+.114*b;
-        r=l2+(r-l2)*1.15;g=l2+(g-l2)*1.15;b=l2+(b-l2)*1.15;
-      }
-      if(tune){
-        const l=.299*r+.587*g+.114*b;
-        r=(l+(r-l)*sa-128)*co+128+br+wa;
-        g=(l+(g-l)*sa-128)*co+128+br;
-        b=(l+(b-l)*sa-128)*co+128+br-wa;
-      }
-      if(fx!=='none'){
-        const R=r,G=g,B=b,l=.299*r+.587*g+.114*b,t=Math.min(1,Math.max(0,l/255));
-        const s=(1-t)*(1-t),hl=t*t;
-        r=(l+(r-l)*f.s-128)*f.c+128+f.sh[0]*s+f.hi[0]*hl;
-        g=(l+(g-l)*f.s-128)*f.c+128+f.sh[1]*s+f.hi[1]*hl;
-        b=(l+(b-l)*f.s-128)*f.c+128+f.sh[2]*s+f.hi[2]*hl;
-        if(f.f){const k=1-f.f/255;r=f.f+r*k;g=f.f+g*k;b=f.f+b*k}
-        const dx=X/w-.5,v=1-f.v*Math.max(0,(dx*dx+dy*dy)*2.4-.25);
-        r*=v;g*=v;b*=v;
-        if(f.leak){const q=Math.max(0,1-Math.hypot(X/w-1,y/h)*1.4);r+=q*170;g+=q*80;b+=q*20}
-        if(f.vhs){
-          const o=Math.max(1,Math.round(w/250));
-          r=r*.4+(d[i+Math.min(o,w-1-X)*4])*.6;
-          if(Math.floor(y/Math.max(1,h/360))%2){r*=.88;g*=.88;b*=.88}
-        }
-        if(f.g){seed=(seed*16807)%2147483647;const n=(seed/2147483647-.5)*f.g*2;r+=n;g+=n;b+=n}
-        r=R+(r-R)*a;g=G+(g-G)*a;b=B+(b-B)*a;
-      }
-      d[i]=r;d[i+1]=g;d[i+2]=b;
-    }
-  }
-  x.putImageData(id,0,0);
-  if(bars){
-    const bh=Math.round(Math.max(h*.08,(h-w/2.39)/2>0?Math.min((h-w/2.39)/2,h*.14):0));
-    x.fillStyle='#000';x.fillRect(0,0,w,bh);x.fillRect(0,h-bh,w,bh);
-  }
-  return c;
-}
-
-function queue(){
-  if(!img)return;
-  clearTimeout(timer);
-  timer=setTimeout(()=>{
-    try{
-      const long=Math.min(1100,Math.max(img.width,img.height));
-      before=canvasOf(long);after=render(canvasOf(long));draw();
-      say(k4?'4K büyütme indirirken uygulanır (uzun kenar 3840 px).':'Hazır ✓');
-    }catch(e){say('İşlenemedi: '+e.message)}
-  },60);
-}
-function draw(){
-  if(!after)return;
-  const v=$('view'),x=v.getContext('2d');
-  v.width=after.width;v.height=after.height;
-  x.drawImage(after,0,0);
-  const s=Math.round(v.width*(1-$('cmp').value/100));
-  if(s<v.width){
-    x.drawImage(before,s,0,v.width-s,v.height,s,0,v.width-s,v.height);
-    x.fillStyle='#fff';x.fillRect(s-1,0,2,v.height);
-  }
-}
-
-const APP=window.Android;
-$('share').hidden=!APP;
-function exportImage(share){
-  $('save').disabled=$('share').disabled=true;say('Hazırlanıyor, birkaç saniye sürebilir…');
-  const done=t=>{say(t);$('save').disabled=$('share').disabled=false};
-  setTimeout(()=>{
-    try{
-      const c=render(canvasOf(k4?3840:Math.min(3840,Math.max(img.width,img.height))));
-      const url=c.toDataURL('image/jpeg',.95),filename=name+'-sinema-'+Date.now()%100000+'.jpg';
-      if(APP){
-        const ok=APP[share?'share':'save'](url.split(',')[1],filename);
-        done(!ok?'İşlem tamamlanmadı. Tekrar dene.':share?'Paylaşım açıldı':`Galeriye kaydedildi · ${c.width}×${c.height} px`);
-      }else{
-        const a=document.createElement('a');a.href=url;a.download=filename;a.click();
-        done(`Çıktı: ${c.width}×${c.height} px`);
-      }
-    }catch(e){done('Bu cihaz bu boyutu işleyemedi. 4K HD seçeneğini kapatıp dene.')}
-  },50);
+  }catch(e){msg='Kaydedilemedi. 4K’yı kapatıp tekrar dene.'}
+  busy=false;$('save').disabled=$('share').disabled=false;
+  try{prepare();paint()}catch(e){}
+  say(msg);
 }
 $('save').onclick=()=>exportImage(false);
 $('share').onclick=()=>exportImage(true);
+try{if(!gl)throw new Error('WebGL yok');initGL()}catch(e){say('Bu cihaz desteklenmiyor: '+e.message,true)}
 </script>
 </body>
 </html>
