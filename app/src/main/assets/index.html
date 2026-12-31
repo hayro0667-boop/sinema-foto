@@ -398,7 +398,7 @@ let upscaler=null,beforeAI=null;
 async function loadAI(){
   if(upscaler)return;
   if(!window.tf)await script(CDN+'@tensorflow/tfjs@4.11.0/dist/tf.min.js');
-  if(!window.ESRGANMedium2x)await script(CDN+'@upscalerjs/esrgan-medium@1.0.0/dist/umd/2x.min.js');
+  if(!window.ESRGANMedium2x)await script(CDN+'@upscalerjs/esrgan-medium@1.0.0/dist/umd/models/esrgan-medium/src/x2/index.min.js');
   if(!window.Upscaler)await script(CDN+'upscaler@1.0.0/dist/browser/umd/upscaler.min.js');
   upscaler=new Upscaler({model:ESRGANMedium2x});
 }
