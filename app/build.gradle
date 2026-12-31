@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.sinemafoto.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.sinemafoto.app'
+        minSdk 29
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+}
