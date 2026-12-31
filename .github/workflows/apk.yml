@@ -17,6 +17,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Sabit imza anahtari
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          if [ -n "$SIGNING_KEY" ]; then
+            mkdir -p ~/.android
+            echo "$SIGNING_KEY" | base64 -d > ~/.android/debug.keystore
+          fi
       - run: gradle assembleDebug --no-daemon
       - run: cp app/build/outputs/apk/debug/app-debug.apk sinema-foto.apk
       - run: gh release create "v1.0.${{ github.run_number }}" sinema-foto.apk --title "Sinema Foto" --notes "Android APK"
