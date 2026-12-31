@@ -11,7 +11,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:#f2f0e
 #app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:640px;margin:auto}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 header{display:flex;align-items:center;gap:8px;padding:10px 14px}
-.logo{flex:1;font:600 15px Georgia,serif;letter-spacing:2px;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.logo{flex:1;min-width:0;overflow:hidden;font:600 15px Georgia,serif;letter-spacing:2px;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
 .pill{flex:none;white-space:nowrap;border:1px solid var(--line);border-radius:30px;padding:8px 12px;font-size:13px}
 .gold{background:linear-gradient(135deg,var(--g1),var(--g2));color:#1a1206;border:0;font-weight:700}
 button:disabled{opacity:.35}
@@ -51,7 +51,7 @@ nav button[aria-selected=true]{color:var(--g1)}
 </head>
 <body>
 <div id="app">
-<header><div class="logo">SİNEMA FOTO</div><button class="pill" id="pick">＋ Foto</button><button class="pill" id="share" disabled hidden>Paylaş</button><button class="pill gold" id="save" disabled>Kaydet</button></header>
+<header><div class="logo">SİNEMA</div><button class="pill" id="pick" aria-label="Fotoğraf seç">＋</button><button class="pill" id="share" disabled hidden>Paylaş</button><button class="pill gold" id="save" disabled>Kaydet</button></header>
 <input id="file" type="file" accept="image/*,.heic,.heif" hidden>
 <main id="stage">
 <div id="empty"><b>Fotoğrafını sinemaya çevir</b><p>Güzellik · Film efektleri · 4K</p><button class="pill gold" id="pick2">Fotoğraf seç</button></div>
@@ -63,7 +63,7 @@ nav button[aria-selected=true]{color:var(--g1)}
 <div class="page on" id="p-fx"><div class="strip" id="fx"></div><div class="sl"><span>Efekt gücü</span><input id="amt" type="range" min="0" max="100" value="85" aria-label="Efekt gücü"><output></output></div></div>
 <div class="page" id="p-adj"><div class="strip" id="adjs"></div><div class="sl"><span id="adjName"></span><input id="adj" type="range" aria-label="Ayar"><output></output></div></div>
 <div class="page" id="p-crop"><div class="strip" id="crop"></div><div class="sl"><span>Konum</span><input id="pos" type="range" min="0" max="100" value="50" aria-label="Kırpma konumu"><output></output></div></div>
-<div class="page" id="p-pro"><div class="big"><button class="chip" data-t="k4">4K HD</button><button class="chip" data-t="hdr">HDR+</button><button class="chip" data-t="auto">✨ Otomatik iyileştir</button><button class="chip" data-t="bars">🎞 Sinema bandı</button></div></div>
+<div class="page" id="p-pro"><div class="big"><button class="chip gold" id="ai" style="grid-column:1/-1">🤖 Yapay zekâ ile netleştir</button><button class="chip" data-t="k4">4K HD</button><button class="chip" data-t="hdr">HDR+</button><button class="chip" data-t="auto">✨ Otomatik iyileştir</button><button class="chip" data-t="bars">🎞 Sinema bandı</button></div></div>
 <nav id="nav"></nav>
 </section>
 </div>
@@ -381,6 +381,7 @@ async function load(file){
   if(!im){say(`Açılamadı: ${file.name} ${file.type} ${why}`);return}
   try{
     img=im;img=canvasOf(Math.min(3840,Math.max(im.width,im.height)),false);
+    beforeAI=null;$('ai').textContent=AI_LABEL;
     name=file.name.replace(/\.\w+$/,'')||'foto';
     $('empty').style.display='none';cv.style.display='block';$('panel').classList.remove('off');
     $('save').disabled=$('share').disabled=false;
@@ -389,6 +390,38 @@ async function load(file){
 }
 $('pick').onclick=$('pick2').onclick=()=>$('file').click();
 $('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+
+/* ---------- yapay zekâ netleştirme (ESRGAN, telefonda çalışır) ---------- */
+const CDN='https://cdn.jsdelivr.net/npm/';
+const script=src=>new Promise((ok,no)=>{const s=el('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(new Error('internet bağlantısı gerekli'))};document.head.append(s)});
+let upscaler=null,beforeAI=null;
+async function loadAI(){
+  if(upscaler)return;
+  if(!window.tf)await script(CDN+'@tensorflow/tfjs@4.11.0/dist/tf.min.js');
+  if(!window.ESRGANMedium2x)await script(CDN+'@upscalerjs/esrgan-medium@1.0.0/dist/umd/2x.min.js');
+  if(!window.Upscaler)await script(CDN+'upscaler@1.0.0/dist/browser/umd/upscaler.min.js');
+  upscaler=new Upscaler({model:ESRGANMedium2x});
+}
+const AI_LABEL=$('ai').textContent;
+$('ai').onclick=async()=>{
+  if(!img||busy)return;
+  if(beforeAI){img=beforeAI;beforeAI=null;$('ai').textContent=AI_LABEL;refresh();say('Yapay zekâ geri alındı');return}
+  if(Math.max(img.width,img.height)>1280){say('Bu fotoğraf zaten yüksek çözünürlüklü. Küçük veya bulanık fotoğraflarda kullan.');return}
+  busy=true;$('save').disabled=$('share').disabled=$('pick').disabled=true;$('panel').classList.add('off');
+  let msg;
+  try{
+    say('Yapay zekâ modeli yükleniyor…',true);
+    await loadAI();
+    say('Netleştiriliyor… %0',true);
+    const out=await upscaler.upscale(img,{patchSize:64,padding:4,awaitNextFrame:true,progress:p=>say('Netleştiriliyor… %'+Math.round(p*100),true)});
+    const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=out});
+    beforeAI=img;img=im;img=canvasOf(Math.max(im.width,im.height),false);
+    $('ai').textContent='↺ Yapay zekâyı geri al';
+    msg=`Netleştirildi ✓ ${img.width}×${img.height}`;
+  }catch(e){msg='Yapay zekâ çalışmadı: '+(e&&e.message||e)}
+  busy=false;$('save').disabled=$('share').disabled=$('pick').disabled=false;$('panel').classList.remove('off');
+  refresh();say(msg);
+};
 
 /* ---------- kaydet / paylaş ---------- */
 const APP=window.Android;$('share').hidden=!APP;

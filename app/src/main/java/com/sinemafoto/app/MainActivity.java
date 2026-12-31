@@ -24,6 +24,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         WebView web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
+        web.getSettings().setTextZoom(100);
         web.addJavascriptInterface(new Saver(), "Android");
         web.setWebChromeClient(new WebChromeClient() {
             @Override
