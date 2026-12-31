@@ -21,10 +21,9 @@ jobs:
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
         run: |
-          if [ -n "$SIGNING_KEY" ]; then
-            mkdir -p ~/.android
-            echo "$SIGNING_KEY" | base64 -d > ~/.android/debug.keystore
-          fi
+          test -n "$SIGNING_KEY" || { echo "::error::SIGNING_KEY bos"; exit 1; }
+          echo "$SIGNING_KEY" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/imza.p12"
+          echo "KEYSTORE=$RUNNER_TEMP/imza.p12" >> "$GITHUB_ENV"
       - run: gradle assembleDebug --no-daemon
       - run: cp app/build/outputs/apk/debug/app-debug.apk sinema-foto.apk
       - run: gh release create "v1.0.${{ github.run_number }}" sinema-foto.apk --title "Sinema Foto" --notes "Android APK"
